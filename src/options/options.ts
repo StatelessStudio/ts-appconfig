@@ -13,7 +13,8 @@ export interface ConfigurationOptions extends ParserOptions {
 	relativePath?: string;
 
 	/**
-	 * Environment suffix to load (e.g. `development` loads `.env.development` with the default base path)
+	 * Environment suffix to load (e.g. `development` loads
+	 * 	`.env.development` with the default base path)
 	 */
 	environment?: string;
 
