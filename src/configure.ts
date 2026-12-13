@@ -12,6 +12,7 @@ import { readFileLines } from './parser/read-file';
 import { castValue } from './parser/cast-value';
 import { variableExpansion } from './parser/variable-expansion';
 import { resolveOptionsFilepaths } from './options/resolve-options-filepath';
+import { existsSync } from 'fs';
 
 /**
  * Create and hydrate a Configuration instance
@@ -40,6 +41,21 @@ export function configure<T extends Configuration>(
 		const lines: string[] = readFileLines(file);
 		const fileVars: RawKeyValues = parseLines(lines, options);
 		envFileVars = Object.assign({}, envFileVars, fileVars);
+	}
+
+	if (options.environment) {
+		const envSpecificFile = file.toString() + `.${options.environment}`;
+
+		if (existsSync(envSpecificFile)) {
+			const envSpecificLines: string[] = readFileLines(envSpecificFile);
+			const envSpecificVars: RawKeyValues = parseLines(
+				envSpecificLines,
+				options
+			);
+
+			// Merge environment-specific variables into envFileVars
+			Object.assign(envFileVars, envSpecificVars);
+		}
 	}
 
 	// Create instance
