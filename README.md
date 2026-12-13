@@ -5,7 +5,7 @@ ts-appconfig is a zero-dependency node module to get strongly-typed and IDE-frie
 Environment variables are pulled from 3 places, in this order. This means that each step will be overwritten by the following step, if that step also contains the variable:
 
 1. Defaults from environment schema (your extended AppConfig class)
-2. .env file
+2. .env files, including an optional environment-specific file
 3. process.env
 
 ## Install
@@ -128,7 +128,8 @@ Pass `ConfigurationOptions` as a second argument to `configure` to customize how
 ```typescript
 ...
 export const env: Environment = configure(Environment, {
-	// Give the .env file your own name or file path
+	// Give the .env file your own name or file path(s)
+	// Can be a single relative path or array of relative filepaths
 	//	Default: .env
 	relativePath: 'my-own-filename.env',
 
@@ -153,3 +154,14 @@ export const env: Environment = configure(Environment, {
 	skipUnknownLines: false,
 });
 ```
+
+`relativePath` and `absolutePath` also accept non-empty arrays of paths. Files are loaded in order, and later files override earlier ones. Absolute paths take precedence over relative paths when both options are provided.
+
+```typescript
+configure(Environment, {
+	relativePath: ['.env', '.env.local'],
+	environment: 'development',
+});
+```
+
+This loads `.env`, then `.env.local`, then `.env.development` if it exists.

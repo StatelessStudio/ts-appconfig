@@ -1,18 +1,18 @@
 import {
-	resolveOptionsFilepath,
+	resolveFirstFilepath,
 	resolveOptionsFilepaths
 } from '../../../src/options/resolve-options-filepath';
 import * as path from 'path';
 
 describe('options/resolve-options-filepath', () => {
 	it('can use a default file', () => {
-		const file = resolveOptionsFilepath({ });
+		const file = resolveFirstFilepath({ });
 
 		expect(file).toEqual(path.join(process.cwd(), '.env'));
 	});
 
 	it('can accept a relative file', () => {
-		const file = resolveOptionsFilepath(
+		const file = resolveFirstFilepath(
 			{ relativePath: 'test/relative.env' }
 		);
 
@@ -23,13 +23,13 @@ describe('options/resolve-options-filepath', () => {
 	});
 
 	it('can accept a relative directory', () => {
-		const file = resolveOptionsFilepath({ relativePath: 'test/' });
+		const file = resolveFirstFilepath({ relativePath: 'test/' });
 
 		expect(file).toEqual(path.join(process.cwd(), 'test', '.env'));
 	});
 
 	it('can accept an absolute file', () => {
-		const file = resolveOptionsFilepath(
+		const file = resolveFirstFilepath(
 			{ absolutePath: 'C:/test/absolute.env' }
 		);
 
@@ -37,7 +37,7 @@ describe('options/resolve-options-filepath', () => {
 	});
 
 	it('can accept an absolute directory', () => {
-		const file = resolveOptionsFilepath({ absolutePath: 'C:/test/' });
+		const file = resolveFirstFilepath({ absolutePath: 'C:/test/' });
 
 		expect(file).toEqual(path.join('C:/test/.env'));
 	});
@@ -62,7 +62,7 @@ describe('options/resolve-options-filepaths', () => {
 
 	it('returns multiple relative files in order', () => {
 		const files = resolveOptionsFilepaths({
-			relativePaths: [
+			relativePath: [
 				'test/envs/multi-first.env',
 				'test/envs/multi-second.env',
 			]
@@ -84,7 +84,7 @@ describe('options/resolve-options-filepaths', () => {
 
 	it('returns multiple absolute files in order', () => {
 		const files = resolveOptionsFilepaths({
-			absolutePaths: [
+			absolutePath: [
 				'C:/test/first.env',
 				'C:/test/second.env',
 			]
@@ -94,5 +94,32 @@ describe('options/resolve-options-filepaths', () => {
 			path.join('C:/test/first.env'),
 			path.join('C:/test/second.env'),
 		]);
+	});
+
+	it('uses the first path for single-file resolution', () => {
+		const file = resolveFirstFilepath({
+			relativePath: ['test/first.env', 'test/second.env']
+		});
+
+		expect(file).toEqual(path.join(process.cwd(), 'test/first.env'));
+	});
+
+	it('prefers absolute paths over relative paths', () => {
+		const files = resolveOptionsFilepaths({
+			absolutePath: ['C:/test/first.env', 'C:/test/second.env'],
+			relativePath: ['test/ignored.env'],
+		});
+
+		expect(files).toEqual([
+			path.join('C:/test/first.env'),
+			path.join('C:/test/second.env'),
+		]);
+	});
+
+	it('rejects empty path arrays', () => {
+		expect(() => resolveOptionsFilepaths({ absolutePath: [] }))
+			.toThrowError('absolutePath must contain at least one path');
+		expect(() => resolveOptionsFilepaths({ relativePath: [] }))
+			.toThrowError('relativePath must contain at least one path');
 	});
 });

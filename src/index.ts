@@ -15,6 +15,6 @@ export { UnparsableLineError } from './errors/unparsable-line';
 export { defaultConfigurationOptions } from './options/defaults';
 export { ConfigurationOptions } from './options/options';
 export {
-	resolveOptionsFilepath,
+	resolveFirstFilepath,
 	resolveOptionsFilepaths
 } from './options/resolve-options-filepath';

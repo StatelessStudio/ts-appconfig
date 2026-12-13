@@ -11,7 +11,10 @@ import { parseLines } from './parser/parse';
 import { readFileLines } from './parser/read-file';
 import { castValue } from './parser/cast-value';
 import { variableExpansion } from './parser/variable-expansion';
-import { resolveOptionsFilepaths } from './options/resolve-options-filepath';
+import {
+	resolveFirstFilepath,
+	resolveOptionsFilepaths
+} from './options/resolve-options-filepath';
 import { existsSync } from 'fs';
 
 /**
@@ -44,6 +47,7 @@ export function configure<T extends Configuration>(
 	}
 
 	if (options.environment) {
+		const file = resolveFirstFilepath(options);
 		const envSpecificFile = file.toString() + `.${options.environment}`;
 
 		if (existsSync(envSpecificFile)) {

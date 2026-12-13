@@ -2,32 +2,20 @@ import { ParserOptions } from './parser-options';
 
 export interface ConfigurationOptions extends ParserOptions {
 	/**
-	 * Absolute filename to load
+	 * Absolute filename or array of filenames to load in order.
+	 * Later files override earlier files.
 	 */
-	absolutePath?: string;
+	absolutePath?: string | string[];
 
 	/**
-	 * Array of absolute filenames to load sequentially. Later files override
-	 * 	earlier ones. Combined with absolutePath if also provided.
+	 * Relative filename or array of filenames to load in order
+	 * 	(relative to cwd). Disabled if absolutePath is provided.
 	 */
-	absolutePaths?: string[];
+	relativePath?: string | string[];
 
 	/**
-	 * Relative filename to load (relative to cwd). Disabled if absolutePath
-	 * 	is provided
-	 */
-	relativePath?: string;
-
-	/**
-	 * Array of relative filenames to load sequentially (relative to cwd).
-	 * 	Later files override earlier ones. Combined with relativePath if also
-	 * 	provided.
-	 */
-	relativePaths?: string[];
-
-	/**
-	 * Environment suffix to load (e.g. `development` loads
-	 * 	`.env.development` with the default base path)
+	 * Environment suffix appended to the first path and loaded after all
+	 * 	configured paths (e.g. `development` loads `.env.development`).
 	 */
 	environment?: string;
 
