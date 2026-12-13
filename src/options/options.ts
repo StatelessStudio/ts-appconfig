@@ -13,6 +13,11 @@ export interface ConfigurationOptions extends ParserOptions {
 	relativePath?: string;
 
 	/**
+	 * Environment-specific variable to load (e.g. `.env.development`)
+	 */
+	environment?: string;
+
+	/**
 	 * This check throws an exception if there is a key in the .env file
 	 *	which is not in the config. This setting should be used with caution,
 	 *	as a config key which is declared but not defined will throw this error

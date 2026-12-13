@@ -1,5 +1,10 @@
 import path = require('path');
-import { Configuration, configure, UndeclaredKeyError } from '../../src';
+import {
+	Configuration,
+	configure,
+	DuplicateKeyError,
+	UndeclaredKeyError
+} from '../../src';
 
 class Environment extends Configuration {
 	readonly APP_TITLE='';
@@ -14,6 +19,19 @@ class ProcessEnvTestEnvironment extends Configuration {
 
 class ProcessEnvTest2Environment extends Configuration {
 	readonly PROC_ENV2 = 'test';
+}
+
+class EnvironmentFileTest extends Configuration {
+	readonly ENV_FILE_SHARED = 'default';
+	readonly ENV_FILE_BASE_ONLY = 'default';
+	readonly ENV_FILE_SPECIFIC_ONLY = 'default';
+	readonly ENV_FILE_EXPANDED = 'default';
+}
+
+class BaseEnvironmentFileTest extends Configuration {
+	readonly ENV_FILE_SHARED = 'default';
+	readonly ENV_FILE_BASE_ONLY = 'default';
+	readonly ENV_FILE_EXPANDED = 'default';
 }
 
 describe('configure', () => {
@@ -101,5 +119,108 @@ describe('configure', () => {
 
 		configure(ProcessEnvTest2Environment, { overwriteProcessEnv: false });
 		expect(process.env.PROC_ENV2).toBe(undefined);
+	});
+});
+
+
+describe('environment-specific files', () => {
+	const relativePath = 'test/envs/environment.env';
+	const fileOptions = {
+		relativePath,
+		fromProcessEnv: false,
+		overwriteProcessEnv: false,
+	};
+
+	it('merges the selected file before expanding variables', () => {
+		const env = configure(EnvironmentFileTest, {
+			...fileOptions,
+			environment: 'development',
+		});
+
+		expect(env.ENV_FILE_SHARED).toBe('development');
+		expect(env.ENV_FILE_BASE_ONLY).toBe('base only');
+		expect(env.ENV_FILE_SPECIFIC_ONLY).toBe('development only');
+		expect(env.ENV_FILE_EXPANDED).toBe('development base only');
+	});
+
+	it('loads the selected environment with an absolute path', () => {
+		const env = configure(EnvironmentFileTest, {
+			absolutePath: path.join(process.cwd(), relativePath),
+			environment: 'staging',
+			fromProcessEnv: false,
+			overwriteProcessEnv: false,
+		});
+
+		expect(env.ENV_FILE_SHARED).toBe('staging');
+		expect(env.ENV_FILE_SPECIFIC_ONLY).toBe('default');
+	});
+
+	it('uses only the base file when no environment is selected', () => {
+		const env = configure(EnvironmentFileTest, fileOptions);
+
+		expect(env.ENV_FILE_SHARED).toBe('base');
+		expect(env.ENV_FILE_SPECIFIC_ONLY).toBe('default');
+		expect(env.ENV_FILE_EXPANDED).toBe('base base only');
+	});
+
+	it('uses only the base file when the selected file is missing', () => {
+		const env = configure(EnvironmentFileTest, {
+			...fileOptions,
+			environment: 'missing',
+		});
+
+		expect(env.ENV_FILE_SHARED).toBe('base');
+		expect(env.ENV_FILE_SPECIFIC_ONLY).toBe('default');
+		expect(env.ENV_FILE_EXPANDED).toBe('base base only');
+	});
+
+	it('validates keys introduced by the selected file', () => {
+		expect(() => configure(BaseEnvironmentFileTest, {
+			...fileOptions,
+			environment: 'development',
+			allowUndeclared: false,
+		})).toThrow(new UndeclaredKeyError(
+			'Key "ENV_FILE_SPECIFIC_ONLY" not specified in config class'
+		));
+	});
+
+	it('applies duplicate-key parser options to the selected file', () => {
+		expect(() => configure(EnvironmentFileTest, {
+			...fileOptions,
+			environment: 'duplicates',
+		})).toThrow(new DuplicateKeyError(
+			'Duplicate key "ENV_FILE_SHARED"'
+		));
+
+		const env = configure(EnvironmentFileTest, {
+			...fileOptions,
+			environment: 'duplicates',
+			allowDuplicates: true,
+		});
+
+		expect(env.ENV_FILE_SHARED).toBe('second');
+	});
+
+	it('lets process.env override the selected file when enabled', () => {
+		const original = process.env.ENV_FILE_SHARED;
+		process.env.ENV_FILE_SHARED = 'process';
+
+		try {
+			const env = configure(EnvironmentFileTest, {
+				...fileOptions,
+				environment: 'development',
+				fromProcessEnv: true,
+			});
+
+			expect(env.ENV_FILE_SHARED).toBe('process');
+		}
+		finally {
+			if (original === undefined) {
+				delete process.env.ENV_FILE_SHARED;
+			}
+			else {
+				process.env.ENV_FILE_SHARED = original;
+			}
+		}
 	});
 });
