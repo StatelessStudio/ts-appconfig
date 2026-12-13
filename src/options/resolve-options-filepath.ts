@@ -1,27 +1,20 @@
-import { PathLike } from 'fs';
 import * as path from 'path';
 import { ConfigurationOptions } from './options';
 
 /**
- * Resolve the target filepath from options
+ * Resolve a single filepath from an absolute or relative path string
  *
- * @param options Configuration options
- * @returns Returns the target filepath
+ * @param filePath The path to resolve
+ * @param isAbsolute Whether the path is absolute or relative to cwd
+ * @returns Returns the resolved filepath
  */
-export function resolveOptionsFilepath(
-	options: ConfigurationOptions
-): PathLike {
-	let file: PathLike;
-
-	if (options.absolutePath) {
-		file = options.absolutePath;
-	}
-	else if (options.relativePath) {
-		file = path.join(process.cwd(), options.relativePath);
-	}
-	else {
-		file = process.cwd();
-	}
+function resolveFilepath(
+	filePath: string,
+	isAbsolute: boolean
+): string {
+	let file: string = isAbsolute
+		? filePath
+		: path.join(process.cwd(), filePath);
 
 	const filename = path.basename(file);
 
@@ -33,4 +26,39 @@ export function resolveOptionsFilepath(
 	}
 
 	return file;
+}
+
+/**
+ * Resolve all target filepaths in the order provided.
+ *
+ * @param options Configuration options
+ * @returns Returns an array of target filepaths
+ */
+export function resolveOptionsFilepaths(
+	options: ConfigurationOptions
+): string[] {
+	const isAbsolute = !!options.absolutePath || !options.relativePath;
+	const selectedPath = options.absolutePath || options.relativePath;
+	const paths = Array.isArray(selectedPath)
+		? selectedPath
+		: [selectedPath || process.cwd()];
+
+	if (!paths.length) {
+		const option = isAbsolute ? 'absolutePath' : 'relativePath';
+		throw new Error(`${option} must contain at least one path`);
+	}
+
+	return paths.map(filePath => resolveFilepath(filePath, isAbsolute));
+}
+
+/**
+ * Resolve the first target filepath from options
+ *
+ * @param options Configuration options
+ * @returns Returns the first target filepath
+ */
+export function resolveFirstFilepath(
+	options: ConfigurationOptions
+): string {
+	return resolveOptionsFilepaths(options)[0];
 }

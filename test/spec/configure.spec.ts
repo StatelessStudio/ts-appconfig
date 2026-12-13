@@ -8,6 +8,8 @@ import {
 
 class Environment extends Configuration {
 	readonly APP_TITLE='';
+	readonly FIRST_ONLY='';
+	readonly SECOND_ONLY='';
 }
 
 class ProcessEnvTestEnvironment extends Configuration {
@@ -92,6 +94,38 @@ describe('configure', () => {
 		expect(env.APP_TITLE).toBe('Relative Path');
 	});
 
+	it('can load multiple absolute paths, with later files overriding', () => {
+		const env: Environment = configure(Environment, {
+			absolutePath: [
+				path.join(process.cwd(), 'test/envs/multi-first.env'),
+				path.join(process.cwd(), 'test/envs/multi-second.env'),
+			],
+			overwriteProcessEnv: false,
+			fromProcessEnv: false,
+		});
+
+		expect(env.APP_TITLE).toBe('Second Env');
+		expect(env.FIRST_ONLY).toBe('from first');
+		expect(env.SECOND_ONLY).toBe('from second');
+		expect('NODE_ENV' in env).toBe(false);
+	});
+
+	it('can load multiple relative paths, with later files overriding', () => {
+		const env: Environment = configure(Environment, {
+			relativePath: [
+				'test/envs/multi-first.env',
+				'test/envs/multi-second.env',
+			],
+			overwriteProcessEnv: false,
+			fromProcessEnv: false,
+		});
+
+		expect(env.APP_TITLE).toBe('Second Env');
+		expect(env.FIRST_ONLY).toBe('from first');
+		expect(env.SECOND_ONLY).toBe('from second');
+		expect('NODE_ENV' in env).toBe(false);
+	});
+
 	it('reads from process.env', () => {
 		process.env.TEST_READ_PROCESS_ENV = 'read';
 
@@ -141,6 +175,34 @@ describe('environment-specific files', () => {
 		expect(env.ENV_FILE_BASE_ONLY).toBe('base only');
 		expect(env.ENV_FILE_SPECIFIC_ONLY).toBe('development only');
 		expect(env.ENV_FILE_EXPANDED).toBe('development base only');
+	});
+
+	it('loads the first path environment after all sequential files', () => {
+		const env = configure(EnvironmentFileTest, {
+			...fileOptions,
+			relativePath: [relativePath, `${relativePath}.staging`],
+			environment: 'development',
+		});
+
+		expect(env.ENV_FILE_SHARED).toBe('development');
+		expect(env.ENV_FILE_BASE_ONLY).toBe('base only');
+		expect(env.ENV_FILE_SPECIFIC_ONLY).toBe('development only');
+		expect(env.ENV_FILE_EXPANDED).toBe('development base only');
+	});
+
+	it('loads the first absolute path environment after the sequence', () => {
+		const env = configure(EnvironmentFileTest, {
+			absolutePath: [
+				path.join(process.cwd(), relativePath),
+				path.join(process.cwd(), `${relativePath}.staging`),
+			],
+			environment: 'development',
+			fromProcessEnv: false,
+			overwriteProcessEnv: false,
+		});
+
+		expect(env.ENV_FILE_SHARED).toBe('development');
+		expect(env.ENV_FILE_SPECIFIC_ONLY).toBe('development only');
 	});
 
 	it('loads the selected environment with an absolute path', () => {
@@ -208,6 +270,7 @@ describe('environment-specific files', () => {
 		try {
 			const env = configure(EnvironmentFileTest, {
 				...fileOptions,
+				relativePath: [relativePath, `${relativePath}.staging`],
 				environment: 'development',
 				fromProcessEnv: true,
 			});
