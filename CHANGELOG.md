@@ -1,5 +1,12 @@
 # ts-appconfig
 
+## [1.3.0]
+### Additions
+
+- [#21] Environment-specific `.env` file override support
+- [#19] Support for multiple `.env` files loaded sequentially
+
+
 ## [1.2.0]
 
 ### Additions
