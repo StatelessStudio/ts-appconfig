@@ -113,7 +113,7 @@ export class Environment extends AppConfig {
 
 **Undefined references:**
 
-If a variable references a name that does not exist in the schema, an `UndefinedReferenceError` is thrown at configuration time.
+If a variable references a name that is absent from the hydrated configuration (schema defaults, loaded `.env` values, and `process.env` when enabled), an `UndefinedReferenceError` is thrown at configuration time.
 
 ```typescript
 export class Environment extends AppConfig {
