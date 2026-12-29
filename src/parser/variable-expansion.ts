@@ -9,14 +9,16 @@ import { variableRegex } from '../regex/variable';
  * @param config Configuration instance
  * @returns Returns the configuration instance with variables replaced
  */
-export function variableExpansion<T extends Configuration>(config: T): T {
+export function variableExpansion<T extends Configuration>(
+	config: Record<keyof T, unknown>
+): T {
 	let nSkipped;
 
 	do {
 		nSkipped = 0;
 
 		for (const key of Object.keys(config)) {
-			const val = config[key];
+			const val = config[key as keyof T];
 
 			if (typeof val !== 'string') {
 				continue;
@@ -33,7 +35,7 @@ export function variableExpansion<T extends Configuration>(config: T): T {
 					);
 				}
 
-				const refval: string = config[reference];
+				const refval: unknown = config[reference as keyof T];
 				const refvalIsString = typeof refval === 'string';
 
 				if (refvalIsString && refval.includes('${' + key + '}')) {
@@ -50,18 +52,18 @@ export function variableExpansion<T extends Configuration>(config: T): T {
 				}
 				else {
 					// The reference can be resolved
-					const newval = val.replace('${' + reference + '}', refval);
+					const newval = val.replace('${' + reference + '}', String(refval));
 
 					// Check for more refs
 					if (variableRegex.test(newval)) {
 						nSkipped++;
 					}
 
-					config[key] = newval;
+					config[key as keyof T] = newval;
 				}
 			}
 		}
 	} while (nSkipped > 0);
 
-	return config;
+	return config as T;
 }

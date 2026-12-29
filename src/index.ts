@@ -11,7 +11,7 @@ export { Configuration } from './configuration';
 export { configure } from './configure';
 
 // Types
-export { Key, Value, AppEnvironment } from './types';
+export { type Key, type Value, type AppEnvironment } from './types';
 
 // Exceptions
 export { DuplicateKeyError } from './errors/duplicate-key';
@@ -20,7 +20,7 @@ export { UnparsableLineError } from './errors/unparsable-line';
 
 // Options
 export { defaultConfigurationOptions } from './options/defaults';
-export { ConfigurationOptions } from './options/options';
+export { type ConfigurationOptions } from './options/options';
 export {
 	resolveFirstFilepath,
 	resolveOptionsFilepaths,
