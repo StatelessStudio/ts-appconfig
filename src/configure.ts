@@ -13,7 +13,7 @@ import { castValue } from './parser/cast-value';
 import { variableExpansion } from './parser/variable-expansion';
 import {
 	resolveFirstFilepath,
-	resolveOptionsFilepaths
+	resolveOptionsFilepaths,
 } from './options/resolve-options-filepath';
 import { existsSync } from 'fs';
 
@@ -26,15 +26,10 @@ import { existsSync } from 'fs';
  */
 export function configure<T extends Configuration>(
 	configClass: { new (): T },
-	options: Partial<ConfigurationOptions> = null
+	options: Partial<ConfigurationOptions> = {}
 ): T {
 	// Apply options
-	if (options) {
-		options = Object.assign({}, defaultConfigurationOptions, options);
-	}
-	else {
-		options = Object.assign({}, defaultConfigurationOptions);
-	}
+	options = Object.assign({}, defaultConfigurationOptions, options);
 
 	// Read vars from all configured files, later files override earlier ones
 	const files = resolveOptionsFilepaths(options);
@@ -78,13 +73,13 @@ export function configure<T extends Configuration>(
 
 	// Hydrate from .env
 	for (const key in envFileVars) {
-		configInstance[key] = castValue(envFileVars[key]);
+		configInstance[key as keyof T] = castValue(envFileVars[key]);
 	}
 
 	// Hydrate from process.env
 	if (options.fromProcessEnv) {
 		for (const key in process.env) {
-			configInstance[key] = castValue(process.env[key]);
+			configInstance[key as keyof T] = castValue(process.env[key]);
 		}
 	}
 

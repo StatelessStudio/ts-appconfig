@@ -17,6 +17,7 @@ Environment variables are pulled from 3 places, in this order. This means that e
 Create a file where you will declare your environment variable schema:
 
 `src/environment.ts`
+
 ```typescript
 import { AppConfig, configure } from 'ts-appconfig';
 
@@ -30,6 +31,7 @@ export const env: Environment = configure(Environment);
 Create a `.env` file (and perhaps a `.env.example` file, too). Make sure you add `.env` to your `.gitignore` file, if it's not there already!
 
 `.env`
+
 ```
 APP_TITLE="Cool App"
 ```
@@ -37,6 +39,7 @@ APP_TITLE="Cool App"
 Now import your `env` from the schema file you created and you're ready to use the environment variables!
 
 `src/index.ts`
+
 ```typescript
 import { env } from './environment.ts';
 
@@ -44,6 +47,7 @@ console.log(env.APP_TITLE);
 ```
 
 Output:
+
 ```
 Cool App
 ```
@@ -55,6 +59,7 @@ ts-appconfig supports variable expansion using the `${VARIABLE_NAME}` syntax. Yo
 **Basic expansion:**
 
 `.env`
+
 ```
 APP_HOST=localhost
 APP_PORT=3000
@@ -62,6 +67,7 @@ APP_URL=http://${APP_HOST}:${APP_PORT}
 ```
 
 `src/environment.ts`
+
 ```typescript
 export class Environment extends AppConfig {
 	readonly APP_HOST: string = '';
@@ -79,6 +85,7 @@ export const env: Environment = configure(Environment);
 Variables can reference other variables that are themselves references. ts-appconfig will resolve them in multiple passes until all variables are expanded.
 
 `.env`
+
 ```
 FIRST=Hello
 SECOND=${FIRST} World
@@ -165,3 +172,13 @@ configure(Environment, {
 ```
 
 This loads `.env`, then `.env.local`, then `.env.development` if it exists.
+
+## Contributing
+
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Setup Guide](./docs/contributing/setup.md)
+- [Development Guide](./docs/contributing/development.md)
+
+## License
+
+Licensed under the [MIT License](LICENSE.md).

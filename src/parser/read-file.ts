@@ -15,7 +15,7 @@ export function readFileLines(file: PathLike): string[] {
 		return readFileSync(file)
 			.toString()
 			.split(new RegExp(newLineRegex, 'g'))
-			.filter(line => line && line.length);
+			.filter((line) => line && line.length);
 	}
 	else {
 		return [];

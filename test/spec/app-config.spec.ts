@@ -1,7 +1,7 @@
+import { describe, expect, it } from 'vitest';
 import { AppConfig, configure } from '../../src';
 
-class Environment extends AppConfig {
-}
+class Environment extends AppConfig {}
 
 const env: Environment = configure(Environment);
 
