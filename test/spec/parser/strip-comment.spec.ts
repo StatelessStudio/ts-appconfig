@@ -1,10 +1,11 @@
+import { describe, expect, it } from 'vitest';
 import { stripComment } from '../../../src/parser/strip-comment';
 
 describe('parser/strip-comment', () => {
 	it('does nothing on uncommented lines', () => {
 		expect(stripComment('test')).toBe('test');
 		expect(stripComment('"test"')).toBe('"test"');
-		expect(stripComment('\'test\'')).toBe('\'test\'');
+		expect(stripComment("'test'")).toBe("'test'");
 	});
 
 	it('parses comments from end of lines', () => {
@@ -19,7 +20,7 @@ describe('parser/strip-comment', () => {
 
 	it('ignores quoted number sign', () => {
 		expect(stripComment('"test#test"')).toBe('"test#test"');
-		expect(stripComment('\'test#test\'')).toBe('\'test#test\'');
+		expect(stripComment("'test#test'")).toBe("'test#test'");
 	});
 
 	it('allows escaped single-quotes', () => {
@@ -32,7 +33,7 @@ describe('parser/strip-comment', () => {
 
 	it('allows mismatched quotes', () => {
 		expect(stripComment('"test\'#test"')).toBe('"test\'#test"');
-		expect(stripComment('\'test"#test\'')).toBe('\'test"#test\'');
+		expect(stripComment("'test\"#test'")).toBe("'test\"#test'");
 	});
 
 	it('allows unquoted and escaped number sign', () => {

@@ -1,6 +1,7 @@
+import { describe, expect, it } from 'vitest';
 import {
 	CircularReferenceError,
-	UndefinedReferenceError
+	UndefinedReferenceError,
 } from '../../../src/errors';
 
 import { AppConfig, configure } from '../../../src';
@@ -51,8 +52,10 @@ describe('parser/variable-expansion', () => {
 		const expectedErrorMessage =
 			'Undefined env reference to "NOTHING" from "TEST"';
 
-		expect(() => configure(UndefinedReferenceEnvironment)).toThrow(
-			new UndefinedReferenceError(expectedErrorMessage)
-		);
+		expect(() =>
+			configure(UndefinedReferenceEnvironment, {
+				fromProcessEnv: false,
+			})
+		).toThrow(new UndefinedReferenceError(expectedErrorMessage));
 	});
 });

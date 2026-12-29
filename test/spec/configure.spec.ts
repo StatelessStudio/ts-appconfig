@@ -1,22 +1,23 @@
-import path = require('path');
+import * as path from 'path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	Configuration,
 	configure,
 	DuplicateKeyError,
-	UndeclaredKeyError
+	UndeclaredKeyError,
 } from '../../src';
 
 class Environment extends Configuration {
-	readonly APP_TITLE='';
-	readonly FIRST_ONLY='';
-	readonly SECOND_ONLY='';
+	readonly APP_TITLE = '';
+	readonly FIRST_ONLY = '';
+	readonly SECOND_ONLY = '';
 }
 
 class ProcessEnvTestEnvironment extends Configuration {
 	readonly PROC_ENV = 'test';
 
-	readonly TEST_READ_PROCESS_ENV: string;
-	readonly TEST_DISABLE_READ_PROCESS_ENV: string;
+	readonly TEST_READ_PROCESS_ENV!: string;
+	readonly TEST_DISABLE_READ_PROCESS_ENV!: string;
 }
 
 class ProcessEnvTest2Environment extends Configuration {
@@ -36,6 +37,10 @@ class BaseEnvironmentFileTest extends Configuration {
 	readonly ENV_FILE_EXPANDED = 'default';
 }
 
+afterEach(() => {
+	vi.unstubAllEnvs();
+});
+
 describe('configure', () => {
 	it('loads env variables', () => {
 		const env: Environment = configure(Environment);
@@ -43,12 +48,13 @@ describe('configure', () => {
 	});
 
 	it('can check for undeclared variables', () => {
-		const expectedErrorMessage =
-			'Key "NODE_ENV" not specified in config class';
+		const expectedErrorMessage = 'Key "NODE_ENV" not specified in config class';
 
-		expect(() => configure(Environment, {
-			allowUndeclared: false
-		})).toThrow(new UndeclaredKeyError(expectedErrorMessage));
+		expect(() =>
+			configure(Environment, {
+				allowUndeclared: false,
+			})
+		).toThrow(new UndeclaredKeyError(expectedErrorMessage));
 	});
 
 	it('can accept an absolute path without a filename', () => {
@@ -63,10 +69,7 @@ describe('configure', () => {
 
 	it('can accept an absolute path with a filename', () => {
 		const env: Environment = configure(Environment, {
-			absolutePath: path.join(
-				process.cwd(),
-				'test/envs/absolute.env'
-			),
+			absolutePath: path.join(process.cwd(), 'test/envs/absolute.env'),
 			overwriteProcessEnv: false,
 			fromProcessEnv: false,
 		});
@@ -112,10 +115,7 @@ describe('configure', () => {
 
 	it('can load multiple relative paths, with later files overriding', () => {
 		const env: Environment = configure(Environment, {
-			relativePath: [
-				'test/envs/multi-first.env',
-				'test/envs/multi-second.env',
-			],
+			relativePath: ['test/envs/multi-first.env', 'test/envs/multi-second.env'],
 			overwriteProcessEnv: false,
 			fromProcessEnv: false,
 		});
@@ -127,35 +127,33 @@ describe('configure', () => {
 	});
 
 	it('reads from process.env', () => {
-		process.env.TEST_READ_PROCESS_ENV = 'read';
+		vi.stubEnv('TEST_READ_PROCESS_ENV', 'read');
 
 		const env = configure(ProcessEnvTestEnvironment);
 		expect(env.TEST_READ_PROCESS_ENV).toBe('read');
 	});
 
-	it('doesn\'t read from process.env when disabled', () => {
-		process.env.TEST_DISABLE_READ_PROCESS_ENV = 'read';
+	it("doesn't read from process.env when disabled", () => {
+		vi.stubEnv('TEST_DISABLE_READ_PROCESS_ENV', 'read');
 
-		const env = configure(
-			ProcessEnvTestEnvironment,
-			{ fromProcessEnv: false }
-		);
+		const env = configure(ProcessEnvTestEnvironment, { fromProcessEnv: false });
 		expect(env.TEST_DISABLE_READ_PROCESS_ENV).not.toBe('read');
 	});
 
 	it('rehydrates process.env', () => {
+		vi.stubEnv('PROC_ENV', undefined);
 		configure(ProcessEnvTestEnvironment);
-		expect(process.env.PROC_ENV).toBe('test');
+		expect(process.env['PROC_ENV']).toBe('test');
 	});
 
-	it('doesn\'t rehydrate process.env when disabled', () => {
-		expect(process.env.PROC_ENV2).toBe(undefined);
+	it("doesn't rehydrate process.env when disabled", () => {
+		vi.stubEnv('PROC_ENV2', undefined);
+		expect(process.env['PROC_ENV2']).toBe(undefined);
 
 		configure(ProcessEnvTest2Environment, { overwriteProcessEnv: false });
-		expect(process.env.PROC_ENV2).toBe(undefined);
+		expect(process.env['PROC_ENV2']).toBe(undefined);
 	});
 });
-
 
 describe('environment-specific files', () => {
 	const relativePath = 'test/envs/environment.env';
@@ -237,22 +235,26 @@ describe('environment-specific files', () => {
 	});
 
 	it('validates keys introduced by the selected file', () => {
-		expect(() => configure(BaseEnvironmentFileTest, {
-			...fileOptions,
-			environment: 'development',
-			allowUndeclared: false,
-		})).toThrow(new UndeclaredKeyError(
-			'Key "ENV_FILE_SPECIFIC_ONLY" not specified in config class'
-		));
+		expect(() =>
+			configure(BaseEnvironmentFileTest, {
+				...fileOptions,
+				environment: 'development',
+				allowUndeclared: false,
+			})
+		).toThrow(
+			new UndeclaredKeyError(
+				'Key "ENV_FILE_SPECIFIC_ONLY" not specified in config class'
+			)
+		);
 	});
 
 	it('applies duplicate-key parser options to the selected file', () => {
-		expect(() => configure(EnvironmentFileTest, {
-			...fileOptions,
-			environment: 'duplicates',
-		})).toThrow(new DuplicateKeyError(
-			'Duplicate key "ENV_FILE_SHARED"'
-		));
+		expect(() =>
+			configure(EnvironmentFileTest, {
+				...fileOptions,
+				environment: 'duplicates',
+			})
+		).toThrow(new DuplicateKeyError('Duplicate key "ENV_FILE_SHARED"'));
 
 		const env = configure(EnvironmentFileTest, {
 			...fileOptions,
@@ -264,26 +266,15 @@ describe('environment-specific files', () => {
 	});
 
 	it('lets process.env override the selected file when enabled', () => {
-		const original = process.env.ENV_FILE_SHARED;
-		process.env.ENV_FILE_SHARED = 'process';
+		vi.stubEnv('ENV_FILE_SHARED', 'process');
 
-		try {
-			const env = configure(EnvironmentFileTest, {
-				...fileOptions,
-				relativePath: [relativePath, `${relativePath}.staging`],
-				environment: 'development',
-				fromProcessEnv: true,
-			});
+		const env = configure(EnvironmentFileTest, {
+			...fileOptions,
+			relativePath: [relativePath, `${relativePath}.staging`],
+			environment: 'development',
+			fromProcessEnv: true,
+		});
 
-			expect(env.ENV_FILE_SHARED).toBe('process');
-		}
-		finally {
-			if (original === undefined) {
-				delete process.env.ENV_FILE_SHARED;
-			}
-			else {
-				process.env.ENV_FILE_SHARED = original;
-			}
-		}
+		expect(env.ENV_FILE_SHARED).toBe('process');
 	});
 });

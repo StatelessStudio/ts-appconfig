@@ -1,17 +1,18 @@
+import { describe, expect, it } from 'vitest';
 import { lineRegex } from '../../../src/regex/line';
 
 describe('regex/line', () => {
 	it('tests positive on env line', () => {
-		expect(lineRegex.test('APP_TITLE=Hello')).toBeTrue();
+		expect(lineRegex.test('APP_TITLE=Hello')).toBe(true);
 	});
 
 	it('tests positive on quoted env line', () => {
-		expect(lineRegex.test('APP_TITLE="Hello World"')).toBeTrue();
+		expect(lineRegex.test('APP_TITLE="Hello World"')).toBe(true);
 	});
 
 	it('tests positive on commented', () => {
 		const str = 'APP_TITLE="Hello World" # Comment!';
-		expect(lineRegex.test(str)).toBeTrue();
+		expect(lineRegex.test(str)).toBe(true);
 	});
 
 	it('can parse key/value', () => {
@@ -20,8 +21,6 @@ describe('regex/line', () => {
 		const line = `${key}=${val}`;
 		const result = 'APP_TITLE=Hello'.match(lineRegex);
 
-		expect(result[0]).toEqual(line);
-		expect(result[1]).toEqual(key);
-		expect(result[2]).toEqual(val);
+		expect(result?.slice(0, 3)).toEqual([line, key, val]);
 	});
 });

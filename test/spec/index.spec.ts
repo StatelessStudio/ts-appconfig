@@ -1,9 +1,9 @@
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 
 import {
 	Configuration,
 	configure,
-	defaultConfigurationOptions
+	defaultConfigurationOptions,
 } from '../../src';
 
 describe('ts-appconfig', () => {

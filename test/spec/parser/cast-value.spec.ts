@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { castValue } from '../../../src/parser/cast-value';
 
 describe('parser/cast-value', () => {
@@ -18,7 +19,7 @@ describe('parser/cast-value', () => {
 	});
 
 	it('can return false', () => {
-		expect(castValue('false')).toBeFalse();
+		expect(castValue('false')).toBe(false);
 	});
 
 	it('can return false (string)', () => {
@@ -26,7 +27,7 @@ describe('parser/cast-value', () => {
 	});
 
 	it('can return true', () => {
-		expect(castValue('true')).toBeTrue();
+		expect(castValue('true')).toBe(true);
 	});
 
 	it('can return true (string)', () => {
