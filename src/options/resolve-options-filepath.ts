@@ -8,13 +8,8 @@ import { ConfigurationOptions } from './options';
  * @param isAbsolute Whether the path is absolute or relative to cwd
  * @returns Returns the resolved filepath
  */
-function resolveFilepath(
-	filePath: string,
-	isAbsolute: boolean
-): string {
-	let file: string = isAbsolute
-		? filePath
-		: path.join(process.cwd(), filePath);
+function resolveFilepath(filePath: string, isAbsolute: boolean): string {
+	let file: string = isAbsolute ? filePath : path.join(process.cwd(), filePath);
 
 	const filename = path.basename(file);
 
@@ -48,7 +43,7 @@ export function resolveOptionsFilepaths(
 		throw new Error(`${option} must contain at least one path`);
 	}
 
-	return paths.map(filePath => resolveFilepath(filePath, isAbsolute));
+	return paths.map((filePath) => resolveFilepath(filePath, isAbsolute));
 }
 
 /**
@@ -57,8 +52,6 @@ export function resolveOptionsFilepaths(
  * @param options Configuration options
  * @returns Returns the first target filepath
  */
-export function resolveFirstFilepath(
-	options: ConfigurationOptions
-): string {
+export function resolveFirstFilepath(options: ConfigurationOptions): string {
 	return resolveOptionsFilepaths(options)[0];
 }

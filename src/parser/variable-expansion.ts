@@ -1,7 +1,4 @@
-import {
-	CircularReferenceError,
-	UndefinedReferenceError
-} from '../errors';
+import { CircularReferenceError, UndefinedReferenceError } from '../errors';
 import { Configuration } from '../configuration';
 import { variableRegex } from '../regex/variable';
 
@@ -13,7 +10,7 @@ import { variableRegex } from '../regex/variable';
  * @returns Returns the configuration instance with variables replaced
  */
 export function variableExpansion<T extends Configuration>(config: T): T {
-	let nSkipped = 0;
+	let nSkipped;
 
 	do {
 		nSkipped = 0;
@@ -32,13 +29,12 @@ export function variableExpansion<T extends Configuration>(config: T): T {
 
 				if (!(reference in config)) {
 					throw new UndefinedReferenceError(
-						'Undefined env reference to ' +
-						`"${reference}" from "${key}"`
+						'Undefined env reference to ' + `"${reference}" from "${key}"`
 					);
 				}
 
 				const refval: string = config[reference];
-				const refvalIsString = (typeof refval === 'string');
+				const refvalIsString = typeof refval === 'string';
 
 				if (refvalIsString && refval.includes('${' + key + '}')) {
 					throw new CircularReferenceError(

@@ -1,5 +1,4 @@
 /**
  * Base Configuration class
  */
-export abstract class Configuration {
-}
+export abstract class Configuration {}

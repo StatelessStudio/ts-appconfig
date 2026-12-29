@@ -167,7 +167,7 @@ export const env: Environment = configure(Environment, {
 ```typescript
 configure(Environment, {
 	relativePath: ['.env', '.env.local'],
-	environment: 'development'
+	environment: 'development',
 });
 ```
 

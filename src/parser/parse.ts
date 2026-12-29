@@ -35,9 +35,7 @@ export function parseLines(
 				continue;
 			}
 			else {
-				throw new UnparsableLineError(
-					`Could not parse env line "${line}"`
-				);
+				throw new UnparsableLineError(`Could not parse env line "${line}"`);
 			}
 		}
 

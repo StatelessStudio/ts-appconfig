@@ -19,7 +19,7 @@ export function stripComment(line: string): string {
 			continue;
 		}
 
-		if (!isEscaped && (char === '"' || char === '\'')) {
+		if (!isEscaped && (char === '"' || char === "'")) {
 			if (isQuoted) {
 				if (char === quotedChar) {
 					isQuoted = false;

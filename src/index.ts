@@ -23,5 +23,5 @@ export { defaultConfigurationOptions } from './options/defaults';
 export { ConfigurationOptions } from './options/options';
 export {
 	resolveFirstFilepath,
-	resolveOptionsFilepaths
+	resolveOptionsFilepaths,
 } from './options/resolve-options-filepath';

@@ -13,7 +13,7 @@ import { castValue } from './parser/cast-value';
 import { variableExpansion } from './parser/variable-expansion';
 import {
 	resolveFirstFilepath,
-	resolveOptionsFilepaths
+	resolveOptionsFilepaths,
 } from './options/resolve-options-filepath';
 import { existsSync } from 'fs';
 
