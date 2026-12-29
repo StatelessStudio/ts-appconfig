@@ -1,4 +1,11 @@
-// Base
+/**
+ * Export the public library here.
+ *
+ * See docs/guides/public-exports.md for
+ *  detailed conventions on naming, export patterns,
+ *  and package.json configuration.
+ */
+
 export { AppConfig } from './app-config';
 export { Configuration } from './configuration';
 export { configure } from './configure';
