@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { isBuiltin } from 'node:module';
 import dts from 'vite-plugin-dts';
 import glob from 'fast-glob';
 import { readFileSync } from 'fs';
@@ -9,6 +10,10 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const pkg = JSON.parse(
 	readFileSync(resolve(__dirname, 'package.json'), 'utf-8')
 );
+const externalDependencies = [
+	...Object.keys(pkg.dependencies || {}),
+	...Object.keys(pkg.peerDependencies || {}),
+].map((dep) => new RegExp(`^${dep}(/.*)?$`));
 
 const entries = glob.sync(['src/**/*.ts', 'src/**/*.tsx'], {
 	ignore: ['**/*.test.ts', '**/*.spec.ts'],
@@ -50,10 +55,8 @@ export default defineConfig({
 		sourcemap: false,
 		rollupOptions: {
 			// External dependencies that shouldn't be bundled
-			external: [
-				...Object.keys(pkg.dependencies || {}),
-				...Object.keys(pkg.peerDependencies || {}),
-			].map((dep) => new RegExp(`^${dep}(/.*)?$`)),
+			external: (id) =>
+				isBuiltin(id) || externalDependencies.some((dep) => dep.test(id)),
 			output: [
 				{
 					format: 'es',
