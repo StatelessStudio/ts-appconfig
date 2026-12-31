@@ -6,7 +6,51 @@ import { lineRegex } from '../regex/line';
 import { stripComment } from './strip-comment';
 
 /**
+ * Find the quote character which opens a value, if any
+ *
+ * @param value Raw value
+ * @returns Returns the opening quote character, or null
+ */
+function getOpeningQuote(value: string): string | null {
+	const first = value[0];
+
+	return first === '"' || first === "'" ? first : null;
+}
+
+/**
+ * Check whether a string contains an unescaped closing quote
+ *
+ * @param str String to scan
+ * @param quote Quote character to look for
+ * @param from Index to start scanning from
+ * @returns Returns true if an unescaped quote was found
+ */
+function hasClosingQuote(str: string, quote: string, from = 0): boolean {
+	let isEscaped = false;
+
+	for (let i = from; i < str.length; i++) {
+		const char = str[i];
+
+		if (isEscaped) {
+			isEscaped = false;
+		}
+		else if (char === '\\') {
+			isEscaped = true;
+		}
+		else if (char === quote) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
  * Parse lines into string/string key-values
+ *
+ * Quoted values which are not closed on their own line continue onto the
+ * 	following lines until the closing quote is found. Blank lines within the
+ * 	value are preserved.
  *
  * @param lines Array of env lines
  * @param options Parser options
@@ -18,7 +62,9 @@ export function parseLines(
 ): RawKeyValues {
 	const vars: RawKeyValues = {};
 
-	for (let line of lines) {
+	for (let i = 0; i < lines.length; i++) {
+		let line = lines[i];
+
 		// Trim the line
 		line = line.trim();
 
@@ -52,7 +98,37 @@ export function parseLines(
 			continue;
 		}
 
-		const val = stripComment(parts[2]);
+		let val = parts[2];
+
+		// A quoted value which is not closed on this line spans multiple lines
+		const quote = getOpeningQuote(val);
+
+		if (quote && !hasClosingQuote(val, quote, 1)) {
+			let isClosed = false;
+
+			// Collect the following lines until the closing quote is found
+			while (++i < lines.length) {
+				val += `\n${lines[i]}`;
+
+				if (hasClosingQuote(lines[i], quote)) {
+					isClosed = true;
+					break;
+				}
+			}
+
+			if (!isClosed) {
+				if (options.skipUnknownLines) {
+					continue;
+				}
+				else {
+					throw new UnparsableLineError(
+						`Unterminated quoted value for key "${key}"`
+					);
+				}
+			}
+		}
+
+		val = stripComment(val);
 
 		// Assign value
 		vars[key] = val;

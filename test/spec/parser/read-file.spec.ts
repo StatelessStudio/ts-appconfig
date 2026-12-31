@@ -16,4 +16,15 @@ describe('parser/read-file', () => {
 		expect(Array.isArray(lines)).toBe(true);
 		expect(lines.length).toBe(0);
 	});
+
+	it('preserves empty lines within a file', () => {
+		const lines = readFileLines('test/envs/multiline.env');
+
+		expect(lines).toEqual([
+			'APP_TITLE="Hello',
+			'',
+			'World"',
+			'APP_OTHER=Other',
+		]);
+	});
 });

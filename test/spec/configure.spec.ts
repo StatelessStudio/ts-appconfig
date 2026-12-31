@@ -9,6 +9,7 @@ import {
 
 class Environment extends Configuration {
 	readonly APP_TITLE = '';
+	readonly APP_OTHER = '';
 	readonly FIRST_ONLY = '';
 	readonly SECOND_ONLY = '';
 }
@@ -45,6 +46,17 @@ describe('configure', () => {
 	it('loads env variables', () => {
 		const env: Environment = configure(Environment);
 		expect(env.APP_TITLE).toBe('Typescript App Config');
+	});
+
+	it('loads multi-line quoted variables', () => {
+		const env = configure(Environment, {
+			relativePath: 'test/envs/multiline.env',
+			fromProcessEnv: false,
+			overwriteProcessEnv: false,
+		});
+
+		expect(env.APP_TITLE).toBe('Hello\n\nWorld');
+		expect(env.APP_OTHER).toBe('Other');
 	});
 
 	it('can check for undeclared variables', () => {

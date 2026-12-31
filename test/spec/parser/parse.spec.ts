@@ -18,6 +18,67 @@ describe('parser/parse', () => {
 		expect(Object.keys(lines).length).toBe(0);
 	});
 
+	it('joins quoted values which span multiple lines', () => {
+		const lines: RawKeyValues = parseLines(
+			['APP_TITLE="Hello', '', 'World"', 'APP_OTHER=Other'],
+			{}
+		);
+
+		expect(lines['APP_TITLE']).toBe('"Hello\n\nWorld"');
+		expect(lines['APP_OTHER']).toBe('Other');
+	});
+
+	it('joins single-quoted values which span multiple lines', () => {
+		const lines: RawKeyValues = parseLines(["APP_TITLE='Hello", "World'"], {});
+
+		expect(lines['APP_TITLE']).toBe("'Hello\nWorld'");
+	});
+
+	it('ignores escaped quotes inside multi-line values', () => {
+		const lines: RawKeyValues = parseLines(
+			['APP_TITLE="Hello \\"', 'World" # Comment'],
+			{}
+		);
+
+		expect(lines['APP_TITLE']).toBe('"Hello \\"\nWorld"');
+	});
+
+	it('keeps comments inside multi-line values', () => {
+		const lines: RawKeyValues = parseLines(
+			['APP_TITLE="Hello', '# not a comment', 'World"'],
+			{}
+		);
+
+		expect(lines['APP_TITLE']).toBe('"Hello\n# not a comment\nWorld"');
+	});
+
+	it('does not join values which do not start with a quote', () => {
+		const lines: RawKeyValues = parseLines(
+			['APP_TITLE=Hello "World', 'APP_OTHER=Other'],
+			{}
+		);
+
+		expect(lines['APP_TITLE']).toBe('Hello "World');
+		expect(lines['APP_OTHER']).toBe('Other');
+	});
+
+	it('throws UnparsableLineError when a quoted value is never closed', () => {
+		const expectedErrorMessage =
+			'Unterminated quoted value for key "APP_TITLE"';
+
+		expect(() => parseLines(['APP_TITLE="Hello', 'World'], {})).toThrow(
+			new UnparsableLineError(expectedErrorMessage)
+		);
+	});
+
+	it('skips unterminated quoted values when skipUnknownLines is true', () => {
+		const lines: RawKeyValues = parseLines(['APP_TITLE="Hello', 'World'], {
+			skipUnknownLines: true,
+		});
+
+		expect(Object.keys(lines).length).toBe(0);
+	});
+
 	it('ignores commented lines', () => {
 		const line = '#APP_TITLE=Hello';
 		const lines: RawKeyValues = parseLines([line], {});

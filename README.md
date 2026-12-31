@@ -107,6 +107,20 @@ export class Environment extends AppConfig {
 
 `env.URL` will resolve to `'http://localhost:3000'`.
 
+## Multi-line Values
+
+A quoted value can span multiple lines. Everything up to the closing quote is part of the value, including blank lines and `#` characters.
+
+`.env`
+
+```
+APP_MESSAGE="Hello
+
+World"
+```
+
+`env.APP_MESSAGE` will resolve to `'Hello\n\nWorld'`. A quoted value which is never closed throws an `UnparsableLineError` (or is skipped when `skipUnknownLines` is enabled).
+
 **Circular references:**
 
 If two variables reference each other, a `CircularReferenceError` is thrown at configuration time.
